@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0618">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>HumKeys | Hum it. Hear it on keys.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><span class="logo">&#9835;</span><h1>HumKeys</h1></div>
+  <button class="chip" id="btnProjects">&#9729; My hums</button>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="card hero">
+    <h2 class="heroTitle">Hum it. <span>Hear it on keys.</span></h2>
+    <p class="muted">Tap the pink button, hum your melody, and HumKeys turns it into keyboard notes. Then it adds chords and a bass line.</p>
+    <div class="steps">
+      <div class="step s1"><b>1</b><span>Hum</span></div>
+      <div class="step s2"><b>2</b><span>Fix notes</span></div>
+      <div class="step s3"><b>3</b><span>Add band</span></div>
+      <div class="step s4"><b>4</b><span>Export</span></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><small>Key</small><b id="heroKey">C major</b></div>
+      <div class="stat"><small>Tempo</small><b id="heroTempo">90</b></div>
+      <div class="stat"><small>Notes</small><b id="heroNotes">0</b></div>
+    </div>
+    <p class="tip" id="heroTip">Tip: use headphones if you want the click while you hum. It keeps the mic clean.</p>
+  </section>
+
+  <!-- SETUP -->
+  <section class="card">
+    <h2>Setup</h2>
+    <div class="grid2">
+      <label class="field"><span>Key</span>
+        <select id="keyTonic" class="sel">
+          <option value="0">C</option><option value="1">C#/Db</option><option value="2">D</option>
+          <option value="3">Eb</option><option value="4">E</option><option value="5">F</option>
+          <option value="6">F#</option><option value="7">G</option><option value="8">Ab</option>
+          <option value="9">A</option><option value="10">Bb</option><option value="11">B</option>
+        </select>
+      </label>
+      <label class="field"><span>Mode</span>
+        <select id="keyMode" class="sel"><option value="major">Major</option><option value="minor">Minor</option></select>
+      </label>
+    </div>
+    <label class="row toggle"><span>Find the key from my humming</span>
+      <span class="switch"><input type="checkbox" id="autoKey"><i></i></span></label>
+    <label class="row toggle"><span>Snap notes to the key</span>
+      <span class="switch"><input type="checkbox" id="snap"><i></i></span></label>
+
+    <label class="field"><span>Tempo <b id="tempoVal">90</b> BPM</span>
+      <input type="range" id="tempo" min="50" max="180" step="1" class="range"></label>
+    <label class="field"><span>Tidy timing to</span>
+      <select id="grid" class="sel">
+        <option value="0">Off (keep my timing)</option>
+        <option value="1">Quarter notes</option>
+        <option value="0.5">Eighth notes</option>
+        <option value="0.25">Sixteenth notes</option>
+      </select>
+    </label>
+    <label class="row toggle"><span>4 beat count-in</span>
+      <span class="switch"><input type="checkbox" id="countIn"><i></i></span></label>
+    <label class="row toggle"><span>Click in headphones while I hum <em>(headphones only)</em></span>
+      <span class="switch"><input type="checkbox" id="hpClick"><i></i></span></label>
+
+    <details class="adv">
+      <summary>Advanced hum settings</summary>
+      <label class="field"><span>Mic sensitivity <b id="sensVal"></b></span>
+        <input type="range" id="sens" min="1" max="40" step="1" class="range"></label>
+      <label class="field"><span>Shortest note <b id="minNoteVal"></b> ms</span>
+        <input type="range" id="minNote" min="40" max="250" step="10" class="range"></label>
+      <label class="row toggle"><span>Auto-tune to my voice</span>
+        <span class="switch"><input type="checkbox" id="autoTune"><i></i></span></label>
+    </details>
+  </section>
+
+  <!-- ROLL -->
+  <section class="card">
+    <div class="cardHead">
+      <h2>Your melody</h2>
+      <button class="chip small" id="btnReanalyze" hidden>&#8635; Re-analyze</button>
+    </div>
+    <p class="muted small" id="rollHint">Tap a note to select it. Tap a different row inside a note to move it. Tap empty space to add a note. Tap a chord above to try another one.</p>
+    <div class="rollScroll" id="rollScroll">
+      <div class="rollInner" id="rollInner">
+        <div class="keysCol" id="keysCol">
+          <div class="keysSpacer" id="keysSpacer"></div>
+          <canvas id="keysCanvas"></canvas>
+        </div>
+        <div class="gridCol" id="gridCol">
+          <div class="chordStrip" id="chordStrip"></div>
+          <canvas id="rollCanvas"></canvas>
+          <div class="playhead" id="playhead"></div>
+        </div>
+      </div>
+    </div>
+    <div class="editBar" id="editBar" hidden>
+      <div class="selInfo" id="selInfo">Note</div>
+      <div class="editBtns">
+        <button class="ebtn" id="eUp" aria-label="Up">&#9650;<small>Up</small></button>
+        <button class="ebtn" id="eDown" aria-label="Down">&#9660;<small>Down</small></button>
+        <button class="ebtn" id="eLeft" aria-label="Earlier">&#9664;<small>Earlier</small></button>
+        <button class="ebtn" id="eRight" aria-label="Later">&#9654;<small>Later</small></button>
+        <button class="ebtn" id="eShort" aria-label="Shorter">&minus;<small>Shorter</small></button>
+        <button class="ebtn" id="eLong" aria-label="Longer">+<small>Longer</small></button>
+        <button class="ebtn danger" id="eDel" aria-label="Delete">&#10005;<small>Delete</small></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BAND -->
+  <section class="card">
+    <h2>Your band</h2>
+    <label class="field"><span>Melody sound</span>
+      <select id="instrument" class="sel">
+        <option value="piano">Piano</option><option value="epiano">Electric piano</option>
+        <option value="organ">Organ</option><option value="synth">Synth lead</option>
+      </select>
+    </label>
+
+    <div class="bandBlock b-chd">
+      <label class="row toggle"><span><b>Chords</b></span><span class="switch"><input type="checkbox" id="chordsOn"><i></i></span></label>
+      <div class="grid2">
+        <label class="field"><span>Style</span>
+          <select id="chordStyle" class="sel">
+            <option value="pulse">Pulse</option><option value="pad">Pad</option>
+            <option value="arp">Arpeggio</option><option value="offbeat">Offbeat</option>
+          </select></label>
+        <label class="field"><span>Chord changes</span>
+          <select id="slotBeats" class="sel"><option value="4">Every bar</option><option value="2">Every 2 beats</option></select></label>
+      </div>
+      <label class="field"><span>Volume</span><input type="range" id="volChd" min="0" max="1" step="0.05" class="range"></label>
+    </div>
+
+    <div class="bandBlock b-bas">
+      <label class="row toggle"><span><b>Bass</b></span><span class="switch"><input type="checkbox" id="bassOn"><i></i></span></label>
+      <label class="field"><span>Style</span>
+        <select id="bassStyle" class="sel">
+          <option value="fifth">Root and fifth</option><option value="long">Long root</option>
+          <option value="groove">Groove</option><option value="eighths">Eighths</option>
+        </select></label>
+      <label class="field"><span>Volume</span><input type="range" id="volBas" min="0" max="1" step="0.05" class="range"></label>
+    </div>
+
+    <label class="field"><span>Melody volume</span><input type="range" id="volMel" min="0" max="1" step="0.05" class="range"></label>
+    <label class="row toggle"><span>Metronome click when playing</span>
+      <span class="switch"><input type="checkbox" id="clickPlay"><i></i></span></label>
+    <button class="btn ghost wide" id="btnResuggest">&#10024; Suggest chords again</button>
+  </section>
+
+  <!-- EXPORT -->
+  <section class="card" id="exportCard">
+    <h2>Save and export</h2>
+    <label class="field"><span>Name</span><input type="text" id="title" class="txt" maxlength="60" placeholder="My hum"></label>
+    <div class="btnCol">
+      <button class="btn primary wide" id="btnSave">&#9729; Save to my account</button>
+      <button class="btn wide" id="btnMidi">&#11015; MIDI file (melody, chords, bass)</button>
+      <button class="btn ghost wide" id="btnMidiMel">&#11015; MIDI file (melody only)</button>
+      <button class="btn ghost wide" id="btnWav">&#11015; Audio file (WAV)</button>
+      <button class="btn ghost wide" id="btnNew">+ Start a new hum</button>
+    </div>
+    <p class="muted small" id="cloudNote"></p>
+  </section>
+</main>
+
+<!-- DOCK -->
+<nav class="dock">
+  <div class="dockInner">
+    <button class="dbtn" id="btnLoop" aria-label="Loop">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>
+    </button>
+    <button class="dbtn play" id="btnPlay" aria-label="Play">
+      <svg id="icoPlay" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      <svg id="icoStop" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" hidden><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+    </button>
+    <button class="dbtn rec" id="btnRec" aria-label="Record">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+    </button>
+    <button class="dbtn" id="btnUndo" aria-label="Undo">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>
+    </button>
+    <button class="dbtn" id="btnExport" aria-label="Export">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- RECORDING OVERLAY -->
+<div class="recOverlay" id="recOverlay" aria-live="polite">
+  <div class="recTop">
+    <div class="recTimer" id="recTimer">0:00</div>
+    <div class="recDots" id="recDots"><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="recCount" id="recCount">4</div>
+  <div class="recNote" id="recNote">&ndash;</div>
+  <div class="recHz" id="recHz">Hum a note</div>
+  <div class="meter"><div class="needle" id="meterNeedle"></div></div>
+  <canvas id="recKeys"></canvas>
+  <div class="level"><div id="recLevel"></div></div>
+  <p class="recHint" id="recHint">Hum into the mic. Keep the phone about a hand away.</p>
+  <button class="btn stop" id="btnStopRec">&#9632; Stop</button>
+</div>
+
+<!-- PROJECTS -->
+<div class="modal" id="projModal" hidden>
+  <div class="modalCard">
+    <div class="cardHead"><h2>My hums</h2><button class="chip small" id="btnCloseProj">Close</button></div>
+    <div id="projList" class="projList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="music.js"></script>
+<script src="audio.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
